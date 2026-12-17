@@ -2,7 +2,8 @@
 (function () {
   "use strict";
 
-  const STORE_KEY = "gkdjs_exams_v1";
+  const STORE_KEY = "gkdjs_exams_v2";
+  const STORE_KEY_V1 = "gkdjs_exams_v1";
   const SETTINGS_KEY = "gkdjs_settings_v1";
   const NOTIFIED_KEY = "gkdjs_notified_v1";
   const CATEGORY_LABEL = { guokao: "国考", shengkao: "省考", diaoxuan: "选调" };
@@ -26,6 +27,14 @@
       if (raw) {
         const arr = JSON.parse(raw);
         if (Array.isArray(arr)) return arr;
+      }
+      // v1 → v2 迁移：内置数据整体换新，保留用户自行添加的条目（id 以 "u" 开头）
+      const old = JSON.parse(localStorage.getItem(STORE_KEY_V1) || "null");
+      if (Array.isArray(old)) {
+        const mine = old.filter((x) => x && typeof x.id === "string" && x.id.startsWith("u"));
+        const merged = DEFAULT_EXAMS.map((x) => ({ ...x })).concat(mine);
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(merged)); } catch (e) { /* ignore */ }
+        return merged;
       }
     } catch (e) { /* ignore */ }
     return DEFAULT_EXAMS.map((x) => ({ ...x }));
@@ -148,11 +157,15 @@
     const title = el("h2", "card-title", ex.name);
     if (ex.announced) title.appendChild(el("span", "announced-tag", "已公布"));
 
-    /* 倒计时主体 */
+    /* 倒计时主体（标签随节点类型变化：考试/出分/面试/公告） */
     const body = document.createElement("div");
     const examD = parse(ex.examAt);
     if (examD && now() < examD) {
-      body.appendChild(el("div", "cd-label", "距考试还有"));
+      const label = /成绩查询/.test(ex.name) ? "距出分还有"
+        : /面试/.test(ex.name) ? "距面试还有"
+        : /公告/.test(ex.name) ? "距公告发布约"
+        : "距考试还有";
+      body.appendChild(el("div", "cd-label", label));
       const cd = countdownEl(examD);
       cd.dataset.target = ex.examAt;
       cd.dataset.kind = "exam";
