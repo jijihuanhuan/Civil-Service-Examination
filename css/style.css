@@ -444,3 +444,19 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ===== 页脚 · 数据链接 ===== */
+.app-footer {
+  padding: 28px 20px calc(96px + env(safe-area-inset-bottom));
+  text-align: center;
+  color: var(--ink-faint, #8a94a6);
+  font-size: 12px;
+  line-height: 1.9;
+}
+.footer-links a {
+  color: var(--accent, #9f2d2d);
+  text-decoration: none;
+  font-size: 13px;
+}
+.footer-links span { margin: 0 8px; }
+.footer-note { opacity: .8; }

@@ -1,5 +1,5 @@
 /* ===== 公考倒计时 · Service Worker（离线缓存） ===== */
-const CACHE = "gkdjs-v3";
+const CACHE = "gkdjs-v4";
 const ASSETS = [
   "./",
   "./index.html",
